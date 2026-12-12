@@ -4,7 +4,10 @@ import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { postOnboardingSubmit } from "../../lib/api";
 import { getStorage, setStorage } from "../../lib/storage";
+import type { EmploymentType } from "../../lib/types";
 import { IncomeStep } from "./IncomeStep";
+import { EmploymentTypeStep } from "./EmploymentTypeStep";
+import { BenefitsStep } from "./BenefitsStep";
 import { SavingsStep } from "./SavingsStep";
 import { CreditScoreStep } from "./CreditScoreStep";
 import { DebtStep } from "./DebtStep";
@@ -18,9 +21,26 @@ export type OnboardingFormData = {
   creditScore: number;
   totalDebt: number;
   debtBreakdown: { category: string; balanceUSD: number }[];
+  employmentType: EmploymentType;
+  isUnionMember: boolean;
+  contributesToRetirement: boolean;
+  hourlyRate: number | null;
+  hoursWorked: number | null;
+  dailyRate: number | null;
+  daysWorked: number | null;
 };
 
-const QUIZ_STEPS = ["Income", "Savings", "Credit Score", "Debt", "Debt Breakdown", "Portfolio?", "Assets"] as const;
+const QUIZ_STEPS = [
+  "Income",
+  "Employment",
+  "Benefits",
+  "Savings",
+  "Credit Score",
+  "Debt",
+  "Debt Breakdown",
+  "Portfolio?",
+  "Assets",
+] as const;
 const TOTAL_STEPS = QUIZ_STEPS.length;
 
 export function OnboardingWizard() {
@@ -32,6 +52,13 @@ export function OnboardingWizard() {
     creditScore: 0,
     totalDebt: 0,
     debtBreakdown: [],
+    employmentType: "FULL_TIME",
+    isUnionMember: false,
+    contributesToRetirement: false,
+    hourlyRate: null,
+    hoursWorked: null,
+    dailyRate: null,
+    daysWorked: null,
   });
 
   useEffect(() => {
@@ -122,7 +149,7 @@ export function OnboardingWizard() {
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center px-4 py-12 bg-navy-950">
-      <div className={`w-full ${step === 6 ? "max-w-2xl" : "max-w-md"} space-y-6`}>
+      <div className={`w-full ${step === 8 ? "max-w-2xl" : "max-w-md"} space-y-6`}>
 
         <div>
           <div className="flex items-center gap-3 mb-4">
@@ -150,6 +177,32 @@ export function OnboardingWizard() {
             />
           )}
           {step === 1 && (
+            <EmploymentTypeStep
+              employmentType={formData.employmentType}
+              hourlyRate={formData.hourlyRate}
+              hoursWorked={formData.hoursWorked}
+              dailyRate={formData.dailyRate}
+              daysWorked={formData.daysWorked}
+              onChangeType={(v) => setFormData((d) => ({ ...d, employmentType: v }))}
+              onChangeHourlyRate={(v) => setFormData((d) => ({ ...d, hourlyRate: v }))}
+              onChangeHoursWorked={(v) => setFormData((d) => ({ ...d, hoursWorked: v }))}
+              onChangeDailyRate={(v) => setFormData((d) => ({ ...d, dailyRate: v }))}
+              onChangeDaysWorked={(v) => setFormData((d) => ({ ...d, daysWorked: v }))}
+              onNext={goNext}
+              onBack={goBack}
+            />
+          )}
+          {step === 2 && (
+            <BenefitsStep
+              isUnionMember={formData.isUnionMember}
+              contributesToRetirement={formData.contributesToRetirement}
+              onChangeUnion={(v) => setFormData((d) => ({ ...d, isUnionMember: v }))}
+              onChangeRetirement={(v) => setFormData((d) => ({ ...d, contributesToRetirement: v }))}
+              onNext={goNext}
+              onBack={goBack}
+            />
+          )}
+          {step === 3 && (
             <SavingsStep
               value={formData.savings}
               onChange={(v) => setFormData((d) => ({ ...d, savings: v }))}
@@ -157,7 +210,7 @@ export function OnboardingWizard() {
               onBack={goBack}
             />
           )}
-          {step === 2 && (
+          {step === 4 && (
             <CreditScoreStep
               value={formData.creditScore}
               onChange={(v) => setFormData((d) => ({ ...d, creditScore: v }))}
@@ -165,7 +218,7 @@ export function OnboardingWizard() {
               onBack={goBack}
             />
           )}
-          {step === 3 && (
+          {step === 5 && (
             <DebtStep
               value={formData.totalDebt}
               onChange={(v) => setFormData((d) => ({ ...d, totalDebt: v }))}
@@ -173,20 +226,20 @@ export function OnboardingWizard() {
               onBack={goBack}
             />
           )}
-          {step === 4 && (
+          {step === 6 && (
             <DebtCategoriesStep
               onSubmit={handleDebtBreakdown}
               onBack={goBack}
             />
           )}
-          {step === 5 && (
+          {step === 7 && (
             <HasPortfolioStep
               onYes={handleYesPortfolio}
               onNo={handleNoPortfolio}
               onBack={goBack}
             />
           )}
-          {step === 6 && (
+          {step === 8 && (
             <AssetsStep
               onSubmit={handleFinish}
               onBack={goBack}

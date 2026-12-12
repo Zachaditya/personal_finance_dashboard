@@ -6,6 +6,12 @@ from typing import Literal, Optional, List
 from pydantic import BaseModel, Field
 
 
+class EmploymentType(str, Enum):
+    FULL_TIME = "FULL_TIME"
+    PART_TIME = "PART_TIME"
+    CONTRACTOR = "CONTRACTOR"
+
+
 AssetClass = Literal["cash", "stocks", "bonds", "crypto"]
 
 
@@ -167,6 +173,23 @@ class OnboardingSubmitRequest(BaseModel):
     totalDebt: float
     holdings: List[CustomHolding]
     debtBreakdown: List[DebtBreakdownItem] = Field(default_factory=list)
+    employmentType: EmploymentType = EmploymentType.FULL_TIME
+    isUnionMember: bool = False
+    contributesToRetirement: bool = False
+    hourlyRate: Optional[float] = None
+    hoursWorked: Optional[float] = None
+    dailyRate: Optional[float] = None
+    daysWorked: Optional[float] = None
+
+
+class PayrollBreakdown(BaseModel):
+    grossMonthly: float
+    incomeTax: float
+    healthInsurance: float
+    retirementContribution: float
+    unionDues: float
+    totalDeductions: float
+    netMonthly: float
 
 
 class OnboardingSubmitResponse(BaseModel):
@@ -176,3 +199,4 @@ class OnboardingSubmitResponse(BaseModel):
     insights: List[str]
     actionItems: List[str]
     portfolioInsights: List[str]
+    payrollBreakdown: Optional[PayrollBreakdown] = None

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { getAssets } from "../src/lib/api";
 import type { Asset, AssetClass } from "../src/lib/types";
 import { formatCurrency } from "../src/lib/formatters";
+import { parseInputValue, buildHoldingsParam } from "../src/lib/select-utils";
 
 const ASSET_CLASS_LABELS: Record<AssetClass, string> = {
   cash: "Cash",
@@ -57,9 +58,7 @@ export default function SelectPage() {
 
   const updateValue = (assetId: string, raw: string) => {
     setInputValues((prev) => ({ ...prev, [assetId]: raw }));
-    const cleaned = raw.replace(/[^0-9.-]/g, "");
-    const num = cleaned === "" ? 0 : parseFloat(cleaned);
-    setValues((prev) => ({ ...prev, [assetId]: isNaN(num) ? 0 : num }));
+    setValues((prev) => ({ ...prev, [assetId]: parseInputValue(raw) }));
   };
 
   const reformatOnBlur = (assetId: string) => {

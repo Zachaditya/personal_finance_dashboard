@@ -8,6 +8,8 @@ import { AllocationChart } from "../src/components/AllocationChart";
 import { CreditScoreMeter } from "../src/components/CreditScoreMeter";
 import { MilestonesSection } from "../src/components/MilestonesSection";
 import { TotalDebtCard } from "../src/components/TotalDebtCard";
+import { PayrollBreakdownCard } from "../src/components/PayrollBreakdownCard";
+import type { PayrollBreakdown } from "../src/lib/types";
 
 export default function HealthPage() {
   const [result, setResult] = useState<OnboardingSubmitResponse | null>(null);
@@ -19,6 +21,7 @@ export default function HealthPage() {
     creditScore?: number;
     debtBreakdown?: { category: string; balanceUSD: number }[];
   } | null>(null);
+  const [payrollBreakdown, setPayrollBreakdown] = useState<PayrollBreakdown | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -34,6 +37,7 @@ export default function HealthPage() {
           creditScore: localOnboarding.creditScore,
           debtBreakdown: localOnboarding.debtBreakdown ?? [],
         });
+        if (resultData.payrollBreakdown) setPayrollBreakdown(resultData.payrollBreakdown);
         if (resultData.profile?.portfolio?.holdings?.length) setProfile(resultData.profile);
       } else if (resultData) {
         setResult(resultData);
@@ -42,6 +46,7 @@ export default function HealthPage() {
           creditScore: localOnboarding.creditScore,
           debtBreakdown: localOnboarding.debtBreakdown ?? [],
         });
+        if (resultData.payrollBreakdown) setPayrollBreakdown(resultData.payrollBreakdown);
         if (resultData.profile?.portfolio?.holdings?.length) setProfile(resultData.profile);
       }
     };
@@ -56,6 +61,7 @@ export default function HealthPage() {
             savings?: number;
             holdings?: { assetId: string; valueUSD: number }[];
             debtBreakdown?: { category: string; balanceUSD: number }[];
+            payrollBreakdown?: PayrollBreakdown;
           };
           const netWorthUSD = r.netWorthUSD ?? (o.savings ?? 0) - (o.totalDebt ?? 0);
           const holdings = o.holdings ?? [];
@@ -72,6 +78,7 @@ export default function HealthPage() {
             creditScore: o.creditScore,
             debtBreakdown: o.debtBreakdown ?? [],
           });
+          if (r.payrollBreakdown) setPayrollBreakdown(r.payrollBreakdown);
           if (holdings.length > 0) {
             postCustomPortfolio(holdings)
               .then((p) => { if (!cancelled) setProfile(p); })
@@ -109,8 +116,10 @@ export default function HealthPage() {
         <h1 className="text-2xl md:text-3xl font-semibold text-ink-1">
           Financial Health
         </h1>
+        {/* Two-column row: left cards + insights (insights stretches to match left height) */}
         <div className="mt-3 flex gap-3 lg:gap-4">
-          {/* Left column */}
+
+          {/* Left column: 5 cards */}
           <div className="flex flex-1 flex-col gap-3 min-w-0">
 
             {/* Score + Net Worth row */}
@@ -182,19 +191,13 @@ export default function HealthPage() {
               </div>
             </div>
 
-            {/* Allocation chart */}
-            <div className="flex-1 min-h-0 flex max-h-[320px]">
-              <AllocationChart
-                holdings={profile?.portfolio?.holdings ?? []}
-                totalValueUSD={profile?.portfolio?.totals?.totalValueUSD ?? 0}
-                className="flex-1 min-w-0"
-              />
-            </div>
+            {/* Income Breakdown */}
+            <PayrollBreakdownCard payrollBreakdown={payrollBreakdown} />
           </div>
 
-          {/* Right column: Insights */}
+          {/* Right column: Insights — stretches to full height of left column */}
           <div className="flex w-[440px] flex-shrink-0">
-            <div className="flex min-h-[320px] w-full flex-col gap-4 rounded-xl border border-[#e5e7eb] bg-white shadow-sm p-4">
+            <div className="flex w-full flex-col gap-4 rounded-xl border border-[#e5e7eb] bg-white shadow-sm p-4">
               <h2 className="text-base font-semibold text-ink-2">
                 Financial Health Insights
               </h2>
@@ -249,6 +252,15 @@ export default function HealthPage() {
               </div>
             </div>
           </div>
+        </div>
+
+        {/* Allocation overview — full width below both columns */}
+        <div className="mt-3 flex max-h-[300px]">
+          <AllocationChart
+            holdings={profile?.portfolio?.holdings ?? []}
+            totalValueUSD={profile?.portfolio?.totals?.totalValueUSD ?? 0}
+            className="flex-1 min-w-0"
+          />
         </div>
 
         {/* Milestones */}

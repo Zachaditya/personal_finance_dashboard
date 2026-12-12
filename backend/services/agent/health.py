@@ -31,7 +31,7 @@ CONTEXT:
 You are given a user's financial profile, including their income, savings, credit score, total debt, and portfolio holdings (optional). You will compute a portfolio score, provide 3 insights, and 3 action items.
 
 PRIMARY OBJECTIVES:
-- Compute a portfolioScore (integer 0-1000) based on the user's overall financial health.
+- Compute a health score (integer 0-1000) based on the user's overall financial health.
 - Provide exactly 3 concise insights as a list of strings (observations about their current state).
 - Provide exactly 3 specific action items as a list of strings (concrete next steps to improve).
 

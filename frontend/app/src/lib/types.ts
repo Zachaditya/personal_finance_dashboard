@@ -1,5 +1,17 @@
 export type AssetClass = "cash" | "stocks" | "bonds" | "crypto";
 
+export type EmploymentType = "FULL_TIME" | "PART_TIME" | "CONTRACTOR";
+
+export type PayrollBreakdown = {
+  grossMonthly: number;
+  incomeTax: number;
+  healthInsurance: number;
+  retirementContribution: number;
+  unionDues: number;
+  totalDeductions: number;
+  netMonthly: number;
+};
+
 export type Asset = {
   assetId: string;
   name: string;
@@ -69,6 +81,13 @@ export type OnboardingSubmitRequest = {
   totalDebt: number;
   holdings: { assetId: string; valueUSD: number }[];
   debtBreakdown?: { category: string; balanceUSD: number }[];
+  employmentType?: EmploymentType;
+  isUnionMember?: boolean;
+  contributesToRetirement?: boolean;
+  hourlyRate?: number | null;
+  hoursWorked?: number | null;
+  dailyRate?: number | null;
+  daysWorked?: number | null;
 };
 
 export type OnboardingSubmitResponse = {
@@ -78,6 +97,7 @@ export type OnboardingSubmitResponse = {
   insights: string[];
   actionItems: string[];
   portfolioInsights: string[];
+  payrollBreakdown?: PayrollBreakdown | null;
 };
 
 // Alias used when reading onboarding form data from localStorage
@@ -87,6 +107,13 @@ export type OnboardingData = {
   creditScore: number;
   totalDebt: number;
   debtBreakdown?: { category: string; balanceUSD: number }[];
+  employmentType?: EmploymentType;
+  isUnionMember?: boolean;
+  contributesToRetirement?: boolean;
+  hourlyRate?: number | null;
+  hoursWorked?: number | null;
+  dailyRate?: number | null;
+  daysWorked?: number | null;
 };
 
 // Advisor feature types

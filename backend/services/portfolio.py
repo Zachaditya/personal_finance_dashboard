@@ -9,8 +9,10 @@ from app.schemas import (
     AllocationApprox,
     Asset,
     CustomPortfolioRequest,
+    EmploymentType,
     Holding,
     OnboardingSubmitRequest,
+    PayrollBreakdown,
     Portfolio,
     PortfolioPriceHistory,
     PricePoint,
@@ -174,6 +176,52 @@ def get_custom_price_history(request: CustomPortfolioRequest) -> PortfolioPriceH
     return PortfolioPriceHistory(data=data, sp500=sp500, bitcoin=bitcoin)
 
 
+def calculate_payroll_breakdown(request: OnboardingSubmitRequest) -> PayrollBreakdown:
+    """Calculate monthly gross, taxes, and deductions based on employment type."""
+    # Monthly gross
+    if request.employmentType == EmploymentType.FULL_TIME:
+        gross = request.income / 12 if request.income > 0 else 0.0
+    elif request.employmentType == EmploymentType.PART_TIME:
+        rate = request.hourlyRate or 0.0
+        hours = min(request.hoursWorked or 0.0, 120.0)
+        gross = rate * hours
+    else:  # CONTRACTOR
+        rate = request.dailyRate or 0.0
+        days = request.daysWorked or 0.0
+        gross = rate * days
+
+    # Progressive income tax on monthly gross
+    tax = 0.0
+    if gross > 5000:
+        tax += (gross - 5000) * 0.30
+        tax += (5000 - 3000) * 0.20
+        tax += (3000 - 1000) * 0.10
+    elif gross > 3000:
+        tax += (gross - 3000) * 0.20
+        tax += (3000 - 1000) * 0.10
+    elif gross > 1000:
+        tax += (gross - 1000) * 0.10
+
+    # Deductions
+    health_insurance = 150.0 if request.employmentType == EmploymentType.FULL_TIME and gross > 0 else 0.0
+    retirement = round(gross * 0.05, 2) if request.contributesToRetirement else 0.0
+    union_dues = 50.0 if request.isUnionMember else 0.0
+
+    tax = round(tax, 2)
+    total_deductions = round(tax + health_insurance + retirement + union_dues, 2)
+    net = round(gross - total_deductions, 2)
+
+    return PayrollBreakdown(
+        grossMonthly=round(gross, 2),
+        incomeTax=tax,
+        healthInsurance=health_insurance,
+        retirementContribution=retirement,
+        unionDues=union_dues,
+        totalDeductions=total_deductions,
+        netMonthly=net,
+    )
+
+
 def process_onboarding_submission(request: OnboardingSubmitRequest) -> dict:
     portfolio_request = CustomPortfolioRequest(holdings=request.holdings)
     profile = build_custom_profile(portfolio_request)
@@ -183,11 +231,14 @@ def process_onboarding_submission(request: OnboardingSubmitRequest) -> dict:
     debt_to_income = (request.totalDebt / request.income) if request.income > 0 else 0.0
     savings_rate = (request.savings / request.income) if request.income > 0 else 0.0
 
+    payroll_breakdown = calculate_payroll_breakdown(request)
+
     return {
         "profile": profile,
         "debtToIncomeRatio": round(debt_to_income, 4),
         "savingsRate": round(savings_rate, 4),
         "netWorthUSD": round(net_worth, 2),
+        "payrollBreakdown": payroll_breakdown,
     }
 
 
@@ -215,4 +266,6 @@ def save_user_onboarding(
             data["result"]["actionItems"] = action_items
         if portfolio_insights is not None:
             data["result"]["portfolioInsights"] = portfolio_insights
+        if result.get("payrollBreakdown") is not None:
+            data["result"]["payrollBreakdown"] = result["payrollBreakdown"].model_dump()
     save_json_file("user_onboarding.json", data)

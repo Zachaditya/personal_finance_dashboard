@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
+import { OnboardingWizard } from "./src/components/onboarding/OnboardingWizard";
 
 export default function Home() {
-  redirect("/health");
+  return <OnboardingWizard />;
 }

@@ -64,7 +64,7 @@ export function AdvisorShell() {
           {(
             [
               { key: "chat", label: "AI Chat" },
-              { key: "cards", label: "Credit Card Recommendations" },
+              { key: "cards", label: "Card Recommendations" },
             ] as { key: Tab; label: string }[]
           ).map(({ key, label }) => (
             <button

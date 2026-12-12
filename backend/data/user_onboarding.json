@@ -1,79 +1,71 @@
 {
-  "income": 120000.0,
-  "savings": 25000.0,
-  "creditScore": 730,
-  "totalDebt": 42500.0,
+  "income": 100000.0,
+  "savings": 50000.0,
+  "creditScore": 750,
+  "totalDebt": 40000.0,
+  "employmentType": "FULL_TIME",
+  "isUnionMember": false,
+  "contributesToRetirement": true,
+  "hourlyRate": null,
+  "hoursWorked": null,
+  "dailyRate": null,
+  "daysWorked": null,
   "holdings": [
-    {
-      "assetId": "VTI",
-      "valueUSD": 13838.0
-    },
-    {
-      "assetId": "VXUS",
-      "valueUSD": 4200.0
-    },
-    {
-      "assetId": "QQQ",
-      "valueUSD": 8600.0
-    },
-    {
-      "assetId": "BRK.B",
-      "valueUSD": 2900.0
-    },
-    {
-      "assetId": "BND",
-      "valueUSD": 5400.0
-    },
-    {
-      "assetId": "VTIP",
-      "valueUSD": 2100.0
-    },
-    {
-      "assetId": "BTC",
-      "valueUSD": 3838.0
-    },
-    {
-      "assetId": "ETH",
-      "valueUSD": 1800.0
-    },
     {
       "assetId": "CASH_USD",
       "valueUSD": 25000.0
+    },
+    {
+      "assetId": "SPY",
+      "valueUSD": 10000.0
+    },
+    {
+      "assetId": "AAPL",
+      "valueUSD": 5000.0
+    },
+    {
+      "assetId": "BTC",
+      "valueUSD": 10000.0
     }
   ],
   "debtBreakdown": [
     {
       "category": "Student Loans",
-      "balanceUSD": 26500.0
+      "balanceUSD": 20000.0
     },
     {
       "category": "Auto Loans",
-      "balanceUSD": 11200.0
-    },
-    {
-      "category": "Credit Cards",
-      "balanceUSD": 4800.0
+      "balanceUSD": 20000.0
     }
   ],
   "result": {
-    "debtToIncomeRatio": 0.3542,
-    "savingsRate": 0.2083,
-    "netWorthUSD": 50176.0,
-    "portfolioScore": 780,
+    "debtToIncomeRatio": 0.4,
+    "savingsRate": 0.5,
+    "netWorthUSD": 60000.0,
+    "portfolioScore": 765,
     "insights": [
-      "The debt-to-income ratio is approximately 35.4%, which is relatively high and could be improved.",
-      "The savings rate is about 20.8% of annual income, which is healthy but could be increased further.",
-      "The portfolio appears to be fairly diversified across different asset classes but has a relatively high amount in cash."
+      "Your debt-to-income ratio is 40%, which is on the higher side, indicating room for improvement.",
+      "You have a savings rate of 50%, which is excellent and provides a strong financial cushion.",
+      "Your portfolio is somewhat concentrated with a significant portion in cash, and lacks diversification in different asset classes."
     ],
     "actionItems": [
-      "Create a budget to reduce discretionary spending and increase your savings rate to at least 25%.",
-      "Aim to pay down credit card debt first to reduce interest expenses.",
-      "Consider reallocating some cash holdings into equities or bonds for better potential growth."
+      "Consider paying down student loans first to reduce your overall debt load.",
+      "Aim to diversify your investments by including other asset classes, such as bonds or international funds.",
+      "Set a goal to increase your monthly contributions to your investment portfolio."
     ],
     "portfolioInsights": [
-      "Your holdings in VTI and VXUS provide good exposure to both U.S. and international equities, which is advantageous for diversification.",
-      "With a considerable amount in cash, consider investing excess cash in growth-oriented assets to capitalize on market opportunities.",
-      "Review your cryptocurrency investments for volatility exposure and ensure they align with your overall investment strategy."
-    ]
+      "Your cash holding is substantial, but consider reallocating some of it into growth-focused investments.",
+      "With a 10% allocation in cryptocurrencies, monitor market trends closely as they can be highly volatile.",
+      "Invest more in index funds or ETFs to reduce risk and enhance diversification across various sectors."
+    ],
+    "payrollBreakdown": {
+      "grossMonthly": 8333.33,
+      "incomeTax": 1600.0,
+      "healthInsurance": 150.0,
+      "retirementContribution": 416.67,
+      "unionDues": 0.0,
+      "totalDeductions": 2166.67,
+      "netMonthly": 6166.66
+    }
   }
 }

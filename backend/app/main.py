@@ -74,6 +74,7 @@ def post_onboarding_submit(request: OnboardingSubmitRequest):
         insights=ai["insights"],
         actionItems=ai["actionItems"],
         portfolioInsights=ai["portfolioInsights"],
+        payrollBreakdown=result.get("payrollBreakdown"),
     )
 
 
